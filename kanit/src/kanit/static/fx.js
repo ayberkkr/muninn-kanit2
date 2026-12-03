@@ -131,11 +131,11 @@
     o.id = 'fxIntro';
     o.innerHTML = tr ? '<span>Kim, neyi, <b>ne zaman</b>.</span>' : '<span>Who, what, <b>when</b>.</span>';
     document.body.appendChild(o);
-    const max = Math.hypot(innerWidth, innerHeight) / 2 + 2, t0 = performance.now() + 550, dur = 900;
+    const max = Math.hypot(innerWidth, innerHeight) / 2 + 2, t0 = performance.now() + 2500, dur = 1100;
     const ease = t => 1 - Math.pow(1 - t, 4);
     (function open(now) {
       const t = Math.min(Math.max((now - t0) / dur, 0), 1);
-      if (t > 0) o.firstChild.style.opacity = String(1 - t * 3);
+      if (t > 0) o.firstChild.style.opacity = String(Math.max(0, 1 - t * 2.2));
       o.style.setProperty('--r0', `${ease(t) * max}px`);
       if (t < 1) requestAnimationFrame(open); else o.remove();
     })(performance.now());
