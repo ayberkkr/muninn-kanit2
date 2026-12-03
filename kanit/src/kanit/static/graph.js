@@ -1,7 +1,7 @@
 // Memory tree as a live graph (Obsidian-style): organization -> areas -> topics -> records.
 // A small canvas force layout, no library. Records are coloured by their on-chain proof.
 (() => {
-  const C = { cream: '#F4F2EC', gold: '#F2B632', bad: '#FF6B5B', dim: 'rgba(244,242,236,.38)', line: 'rgba(244,242,236,.14)', hi: 'rgba(242,182,50,.8)' };
+  const C = { cream: '#F4F2EC', gold: '#D4FF3F', bad: '#FF6B5B', dim: 'rgba(244,242,236,.38)', line: 'rgba(244,242,236,.14)', hi: 'rgba(212,255,63,.8)' };
   const SIZE = { root: 11, area: 7.5, topic: 5.5, project: 5.5, record: 3.8 };
   const WEIGHT = { root: 2.2, area: 1.5, topic: 1.15, project: 1.15, record: 0.65 };
   const REST = { area: 125, topic: 88, project: 88, record: 44 };
@@ -116,7 +116,7 @@
           c.globalAlpha = (dim ? 0.1 : 0.35) * (0.5 + 0.5 * Math.sin(t / 380));
           c.fillStyle = C.bad; c.beginPath(); c.arc(n.x, n.y, r + 5, 0, 7); c.fill(); c.globalAlpha = dim ? 0.18 : 1;
         }
-        if (n.kind === 'root' || n === this.hover) { c.shadowColor = n.kind === 'root' ? 'rgba(242,182,50,.8)' : col; c.shadowBlur = 18; }
+        if (n.kind === 'root' || n === this.hover) { c.shadowColor = n.kind === 'root' ? 'rgba(212,255,63,.8)' : col; c.shadowBlur = 18; }
         if (n.kind === 'record' && n.data.status === 'erased') { c.strokeStyle = col; c.lineWidth = 1.4; c.beginPath(); c.arc(n.x, n.y, r, 0, 7); c.stroke(); c.lineWidth = 1; }
         else { c.fillStyle = col; c.beginPath(); c.arc(n.x, n.y, n === this.hover ? r + 1.5 : r, 0, 7); c.fill(); }
         c.shadowBlur = 0;
@@ -124,7 +124,7 @@
         if (n.kind !== 'record') { // branch names are always visible
           c.globalAlpha = dim ? 0.2 : n.kind === 'root' ? 1 : 0.82;
           c.fillStyle = C.cream; c.textAlign = 'center';
-          c.font = n.kind === 'root' ? '800 13px Nunito, sans-serif' : n.kind === 'area' ? '700 12px "DM Sans", sans-serif' : '500 11px "DM Sans", sans-serif';
+          c.font = n.kind === 'root' ? '800 13px Urbanist, sans-serif' : n.kind === 'area' ? '700 12px "DM Sans", sans-serif' : '500 11px "DM Sans", sans-serif';
           c.fillText(this.label(n), n.x, n.y + r + 14);
         }
       }

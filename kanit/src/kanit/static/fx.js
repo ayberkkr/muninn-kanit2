@@ -1,0 +1,110 @@
+/* Muninn Proof · motion layer. No libraries.
+   - dot field that springs away from the cursor (UI Peak "background that moves out of your way")
+   - magnetic, spring-loaded buttons: stiff on press, soft on release
+   - click ripple, and a one-time circle-reveal intro (Suno brand video opener)
+   Everything is skipped under prefers-reduced-motion. */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+  const mouse = { x: -9999, y: -9999 };
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+
+  /* ---------- dot field ---------- */
+  const cv = document.createElement('canvas');
+  cv.id = 'fxField'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const c = cv.getContext('2d');
+  const GAP = 28, RADIUS = 140, PUSH = 26;
+  let dots = [], W = 0, H = 0, dpr = 1;
+  function layout() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < H; y += GAP)
+      for (let x = GAP / 2; x < W; x += GAP) dots.push({ hx: x, hy: y, x, y, vx: 0, vy: 0 });
+  }
+  layout();
+  addEventListener('resize', layout);
+  function field() {
+    c.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      const dx = d.hx - mouse.x, dy = d.hy - mouse.y, dist = Math.hypot(dx, dy);
+      let tx = d.hx, ty = d.hy, near = 0;
+      if (dist < RADIUS) { near = 1 - dist / RADIUS; const k = near * near * PUSH / (dist || 1); tx += dx * k; ty += dy * k; }
+      // spring toward the target: stiffness .12, damping .78
+      d.vx = (d.vx + (tx - d.x) * 0.12) * 0.78; d.vy = (d.vy + (ty - d.y) * 0.12) * 0.78;
+      d.x += d.vx; d.y += d.vy;
+      c.fillStyle = near > 0.02 ? `rgba(212,255,63,${0.18 + near * 0.6})` : 'rgba(244,242,236,.09)';
+      c.beginPath(); c.arc(d.x, d.y, near > 0.02 ? 1.2 + near * 1.3 : 1.1, 0, 6.283); c.fill();
+    }
+    requestAnimationFrame(field);
+  }
+  requestAnimationFrame(field);
+
+  /* ---------- magnetic spring buttons ---------- */
+  // Each button has its own spring; stiff while pressed (settles in ~150 ms), softer on release.
+  const springs = new Map();
+  function spring(el) {
+    let s = springs.get(el);
+    if (!s) { s = { x: 0, y: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1, pressed: false }; springs.set(el, s); }
+    return s;
+  }
+  let running = false;
+  function tick() {
+    running = false;
+    for (const [el, s] of springs) {
+      if (!el.isConnected) { springs.delete(el); continue; }
+      const k = s.pressed ? 0.35 : 0.14, damp = s.pressed ? 0.6 : 0.72;
+      s.vx = (s.vx + (s.tx - s.x) * k) * damp; s.vy = (s.vy + (s.ty - s.y) * k) * damp; s.vs = (s.vs + (s.ts - s.sc) * k) * damp;
+      s.x += s.vx; s.y += s.vy; s.sc += s.vs;
+      const still = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.ts - s.sc) + Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vs) < 0.02;
+      if (still && !s.tx && !s.ty && s.ts === 1) { el.style.transform = ''; springs.delete(el); continue; }
+      el.style.transform = `translate(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px) scale(${s.sc.toFixed(4)})`;
+      running = true;
+    }
+    if (running) requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+  const btnOf = t => t instanceof Element ? t.closest('.btn:not(:disabled)') : null;
+  let hovered = null;
+  if (finePointer) addEventListener('pointermove', e => {
+    const b = btnOf(e.target);
+    if (hovered && hovered !== b) { const s = spring(hovered); s.tx = s.ty = 0; kick(); }
+    hovered = b;
+    if (!b) return;
+    const r = b.getBoundingClientRect(), s = spring(b);
+    s.tx = (e.clientX - (r.left + r.width / 2)) * 0.22; s.ty = (e.clientY - (r.top + r.height / 2)) * 0.32; kick();
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    const b = btnOf(e.target); if (!b) return;
+    const s = spring(b); s.pressed = true; s.ts = 0.94; kick();
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2, rp = document.createElement('span');
+    rp.className = 'fx-ripple';
+    rp.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    b.appendChild(rp); setTimeout(() => rp.remove(), 650);
+  });
+  const release = () => { for (const [, s] of springs) if (s.pressed) { s.pressed = false; s.ts = 1; s.vs += 0.03; } kick(); };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+
+  /* ---------- intro: circle reveal, once per tab session ---------- */
+  if (!sessionStorage.getItem('fxIntro') && !location.search.includes('auto')) {
+    sessionStorage.setItem('fxIntro', '1');
+    let tr = false; try { tr = localStorage.getItem('muninn-lang') === 'tr'; } catch {}
+    const o = document.createElement('div');
+    o.id = 'fxIntro';
+    o.innerHTML = tr ? '<span>Kim, neyi, <b>ne zaman</b>.</span>' : '<span>Who, what, <b>when</b>.</span>';
+    document.body.appendChild(o);
+    const max = Math.hypot(innerWidth, innerHeight) / 2 + 2, t0 = performance.now() + 550, dur = 900;
+    const ease = t => 1 - Math.pow(1 - t, 4);
+    (function open(now) {
+      const t = Math.min(Math.max((now - t0) / dur, 0), 1);
+      if (t > 0) o.firstChild.style.opacity = String(1 - t * 3);
+      o.style.setProperty('--r0', `${ease(t) * max}px`);
+      if (t < 1) requestAnimationFrame(open); else o.remove();
+    })(performance.now());
+  }
+})();
