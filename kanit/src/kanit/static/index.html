@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muninn Proof · guided demo</title>
 <meta name="description" content="Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers. A self-playing demo: one click, real transactions.">
@@ -492,7 +493,7 @@ function coverCTA() {
 }
 function coverHTML(sc) {
   const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
-  return `<section class="ch fade-in"><div class="ch__art rings">${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', 'Solana’da uzman imzalı hafıza.'), `${esc(S.org_name)} · demo`)}</div>
+  return `<section class="ch fade-in"><div class="ch__art rings">${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', 'Solana’da uzman imzalı hafıza.'), `${esc(S.org_name)} · demo`)}${floatersHTML()}</div>
     <div class="ch__body scroll" id="body"><div class="fit" id="fit">
     <span class="tag">${tx('Quality teams · Manufacturers · Solana', 'Kalite ekipleri · Üreticiler · Solana')}</span>
     <h1 class="cover__h glow display">${tx('Who changed what,<br>and <span class="gold">when?</span>', 'Kim, neyi,<br><span class="gold">ne zaman</span> değiştirdi?')}</h1>
@@ -501,7 +502,25 @@ function coverHTML(sc) {
       'Muninn Proof, üreticilerin kalite ekipleri için şirket yapay zekâ hafızasındaki her değişikliği uzmanın imzaladığı bir Solana işlemi olarak kaydeder; böylece içerik şirketten hiç çıkmadan kimin neyi ne zaman değiştirdiği kanıtlanır.')}</p>
     <div id="cap">${captionHTML(0, sc)}</div>
     <div class="cta" id="cta">${coverCTA()}</div>
-  </div></div></section>`;
+  </div></div><div class="sky" aria-hidden="true"><i class="sun"></i><div class="horizon"></div></div></section>`;
+}
+// Suno-style horizon with a rising sun, plus UI Peak-style floating cards you can drag (they spring home)
+function floatersHTML() {
+  return `<div class="floaters">
+    <div class="floater">
+      <span class="floater__k">${tx('On-chain', 'Zincirde')}</span>
+      <b class="mono">sha256(salt ‖ record)</b>
+      <span class="floater__s">${tx('32 bytes. Never the text.', '32 bayt. Asla metnin kendisi değil.')}</span>
+    </div>
+    <div class="floater">
+      <span class="floater__k">${tx('Text leaves the company', 'Metin şirketten çıkar')}</span>
+      <button class="fswitch" type="button" data-fx="refuse" data-no="${tx('Never.', 'Asla.')}" aria-label="${tx('Text leaves the company: off', 'Metin şirketten çıkar: kapalı')}"><i></i></button>
+    </div>
+    <div class="floater">
+      <span class="floater__k">${tx('Signed · Ed25519', 'İmzalı · Ed25519')}</span>
+      <span class="floater__who"><i>A</i><span><b>Ayşe</b><br>${tx('Quality engineer', 'Kalite mühendisi')}</span></span>
+    </div>
+  </div>`;
 }
 
 async function visHTML(i, sc) {

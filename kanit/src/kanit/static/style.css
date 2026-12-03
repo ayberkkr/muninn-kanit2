@@ -169,3 +169,50 @@ footer.foot .wrap { display:flex; justify-content:space-between; gap:16px; flex-
 .card { transition:border-color .3s, transform .5s cubic-bezier(.2,.7,.2,1); }
 .card:hover { border-color:var(--line-2); }
 @media (prefers-reduced-motion:reduce) { .rings::before { animation:none; } #fxIntro { display:none; } }
+
+/* ---- cover sky: Suno horizon + rising sun ---- */
+.ch:has(> .sky) { position:relative; isolation:isolate; }
+.sky { position:absolute; left:50%; translate:-50% 0; width:100vw; bottom:0; height:38%; z-index:-1; pointer-events:none; overflow:hidden; }
+.horizon { position:absolute; left:50%; top:72%; width:min(1500px,160vw); aspect-ratio:2.1/1; translate:-50% 0; border-radius:50%;
+  background:radial-gradient(60% 40% at 50% 0%, #161614, #0B0B0A 70%);
+  box-shadow:0 -1px 0 rgba(212,255,63,.55), 0 -18px 60px -20px rgba(212,255,63,.35); }
+.sun { position:absolute; left:87%; top:72%; width:clamp(64px,6.5vw,104px); aspect-ratio:1; translate:-50% -58%; border-radius:50%;
+  background:radial-gradient(circle at 50% 45%, #F4FFD6, var(--gold) 55%, #B8E82A);
+  box-shadow:0 0 0 clamp(12px,1.5vw,22px) rgba(212,255,63,.12), 0 0 0 clamp(26px,3.2vw,46px) rgba(212,255,63,.06), 0 0 0 clamp(42px,5vw,72px) rgba(212,255,63,.03), 0 0 90px 20px rgba(212,255,63,.18);
+  animation:sunRise 2.6s cubic-bezier(.2,.7,.2,1) .4s both, sunBreathe 7s ease-in-out 3s infinite; }
+@keyframes sunRise { from { transform:translateY(120%); opacity:.4; } to { transform:none; opacity:1; } }
+@keyframes sunBreathe { 50% { transform:translateY(-4%) scale(1.03); } }
+
+/* ---- UI Peak floating cards: drag them, they spring home ---- */
+.floaters { display:grid; gap:12px; margin-top:18px; justify-items:start; }
+.floater:nth-child(1) { rotate:-2.5deg; } .floater:nth-child(2) { rotate:1.5deg; margin-left:18%; } .floater:nth-child(3) { rotate:-1deg; margin-left:6%; }
+.floater { position:relative; z-index:2; touch-action:none; cursor:grab; user-select:none;
+  display:grid; gap:6px; min-width:190px; padding:14px 16px; border-radius:20px; background:rgba(21,21,19,.78); border:1px solid var(--line-2);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 24px 60px -24px rgba(0,0,0,.9), inset 0 1px 0 rgba(244,242,236,.06);
+  animation:floatIn .9s cubic-bezier(.2,.7,.2,1) both; transition:box-shadow .3s, border-color .3s; }
+.floater:nth-child(2) { animation-delay:.15s; } .floater:nth-child(3) { animation-delay:.3s; }
+.floater:hover { border-color:rgba(212,255,63,.35); }
+.floater.is-drag { cursor:grabbing; box-shadow:0 40px 80px -24px rgba(0,0,0,.95), 0 0 0 1px rgba(212,255,63,.45); }
+@keyframes floatIn { from { opacity:0; translate:0 24px; } }
+.floater__k { font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.8px; text-transform:uppercase; color:var(--dim); }
+.floater b.mono { font-size:13px; color:var(--gold); font-weight:500; }
+.floater__s { font-size:13px; color:var(--mute); }
+.floater__who { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--mute); line-height:1.3; }
+.floater__who > i { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-family:var(--f-head); font-weight:800; color:#111110; background:var(--gold); }
+.floater__who b { color:var(--cream); font-weight:600; }
+/* switch with a spring knob */
+.fswitch { position:relative; width:58px; height:32px; padding:0; border-radius:999px; border:1px solid var(--line-2); background:rgba(244,242,236,.08); cursor:pointer; transition:background .25s, border-color .25s; }
+.fswitch i { position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--cream); box-shadow:0 2px 8px rgba(0,0,0,.5); }
+.fswitch.is-try { background:rgba(255,107,91,.25); border-color:rgba(255,107,91,.5); }
+.fswitch::after { content:attr(data-said); position:absolute; left:calc(100% + 10px); top:50%; translate:0 -50%; font-family:var(--f-head); font-weight:800; font-size:15px; color:var(--bad); white-space:nowrap; opacity:0; transition:opacity .25s; }
+.fswitch.is-said::after { opacity:1; }
+.fswitch:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+@media (max-width:900px) { .floaters, .sky { display:none; } }
+.ch:has(> .sky) .ch__body { position:relative; z-index:1; }
+@media (max-height:760px) and (min-width:901px) { .floaters { gap:8px; margin-top:12px; } .floater { min-width:0; padding:9px 12px; gap:4px; } .floater__s, .floater:nth-child(3) { display:none; } }
+@media (max-height:620px) { .floaters { display:none; } }
+@media (max-height:900px) { .floater:nth-child(3) { display:none; } }
+@media (prefers-reduced-motion:reduce) { .sun, .floater { animation:none; } }
+
+/* Suno-style active pills */
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background:var(--gold) !important; color:#111110 !important; }

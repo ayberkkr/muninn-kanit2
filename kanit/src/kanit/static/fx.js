@@ -108,3 +108,63 @@
     })(performance.now());
   }
 })();
+
+/* Floating cards: drag anywhere, released they spring back home (soft spring, a little overshoot). */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let drag = null;
+  const state = new WeakMap();
+  const st = el => { let s = state.get(el); if (!s) { s = { x: 0, y: 0, vx: 0, vy: 0, raf: 0 }; state.set(el, s); } return s; };
+  function settle(el) {
+    const s = st(el);
+    cancelAnimationFrame(s.raf);
+    if (reduced) { s.x = s.y = 0; el.style.transform = ''; return; }
+    (function step() {
+      s.vx = (s.vx - s.x * 0.09) * 0.8; s.vy = (s.vy - s.y * 0.09) * 0.8;
+      s.x += s.vx; s.y += s.vy;
+      if (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.05) { s.x = s.y = 0; el.style.transform = ''; return; }
+      el.style.transform = `translate(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px)`;
+      s.raf = requestAnimationFrame(step);
+    })();
+  }
+  addEventListener('pointerdown', e => {
+    const el = e.target instanceof Element && e.target.closest('.floater');
+    if (!el || e.target.closest('button')) return;
+    const s = st(el); cancelAnimationFrame(s.raf);
+    drag = { el, ox: e.clientX - s.x, oy: e.clientY - s.y, lx: e.clientX, ly: e.clientY };
+    el.classList.add('is-drag'); el.setPointerCapture(e.pointerId);
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const s = st(drag.el);
+    s.x = e.clientX - drag.ox; s.y = e.clientY - drag.oy;
+    s.vx = e.clientX - drag.lx; s.vy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY;
+    drag.el.style.transform = `translate(${s.x}px,${s.y}px)`;
+  });
+  const end = () => { if (!drag) return; drag.el.classList.remove('is-drag'); settle(drag.el); drag = null; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+
+  /* "Text leaves the company" switch: the knob tries to go on, the spring snaps it back off. */
+  addEventListener('click', e => {
+    const sw = e.target instanceof Element && e.target.closest('[data-fx="refuse"]');
+    if (!sw || sw.dataset.busy) return;
+    sw.dataset.busy = '1';
+    const knob = sw.querySelector('i'), travel = sw.clientWidth - knob.offsetWidth - 6;
+    sw.classList.add('is-try');
+    let x = 0, v = reduced ? 0 : 9, t = 0;
+    (function step() {
+      t++;
+      const target = t < 9 ? travel : 0;                      // reach for "on", then get pulled home
+      v = (v + (target - x) * (t < 9 ? 0.3 : 0.18)) * (t < 9 ? 0.55 : 0.7);
+      x = Math.max(-2, Math.min(travel + 2, x + v));
+      knob.style.transform = `translateX(${x.toFixed(2)}px)`;
+      if (t === 9) { sw.dataset.said = sw.dataset.no; sw.classList.add('is-said'); }
+      if (t > 9 && Math.abs(x) + Math.abs(v) < 0.1) {
+        knob.style.transform = ''; sw.classList.remove('is-try');
+        setTimeout(() => { sw.classList.remove('is-said'); delete sw.dataset.busy; }, 1100);
+        return;
+      }
+      requestAnimationFrame(step);
+    })();
+  });
+})();
