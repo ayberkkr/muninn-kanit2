@@ -227,6 +227,51 @@
   .same b { color:var(--gold); }
   @media (max-width:900px) { .paths { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion:reduce) { .scene-in, .w, .cw, .path.is-in, .cell--chain.is-new { animation:none !important; } }
+
+  /* ---- cover: the problem, shown (classic database, no proof) ---- */
+  .prob { position:relative; max-width:560px; max-height:0; opacity:0; overflow:hidden; margin-top:0; transition:max-height .8s cubic-bezier(.2,.7,.2,1), opacity .6s, margin .6s; }
+  .prob:not(.s0) { max-height:360px; opacity:1; margin-top:14px; }
+  .prob__in { position:relative; padding:14px 18px 16px; border:1px solid var(--line-2); border-radius:18px; background:rgba(12,12,11,.86); backdrop-filter:blur(8px); }
+  .prob__k { font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); margin-bottom:8px; }
+  .prob__g { display:grid; grid-template-columns:120px minmax(0,1fr); gap:7px 12px; font-size:14px; align-items:center; }
+  .prob__g > span:nth-child(odd) { color:var(--mute); font-size:13px; }
+  .flip { display:inline-grid; height:1.3em; overflow:hidden; vertical-align:bottom; font-family:var(--f-mono); font-weight:700; color:var(--cream); }
+  .flip i { font-style:normal; grid-area:1/1; transition:translate .6s cubic-bezier(.65,0,.25,1), opacity .4s; }
+  .flip i + i { translate:0 110%; opacity:0; color:var(--gold); }
+  .prob:is(.s2,.s3,.s4) .flip i:first-child { translate:0 -110%; opacity:0; }
+  .prob:is(.s2,.s3,.s4) .flip i + i { translate:0 0; opacity:1; }
+  .prob .q { color:var(--dim); transition:color .4s; }
+  .prob:is(.s3,.s4) .q { color:var(--bad); font-weight:700; }
+  .prob .lot { opacity:0; transition:opacity .5s .2s; }
+  .prob:is(.s2,.s3,.s4) .lot { opacity:1; }
+  .stamp { position:absolute; right:16px; bottom:14px; padding:6px 12px; border:2px solid var(--bad); border-radius:10px; color:var(--bad); font-family:var(--f-mono); font-weight:700; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; rotate:-8deg; opacity:0; scale:1.8; transition:opacity .25s, scale .45s cubic-bezier(.3,1.6,.5,1); background:rgba(12,12,11,.85); }
+  .prob:is(.s3,.s4) .stamp { opacity:1; scale:1; }
+  .prob.s4 .stamp { border-color:var(--gold); color:var(--gold); }
+
+  /* ---- ask: check every record against Solana, then answer ---- */
+  .askflow { display:flex; flex-direction:column; }
+  .askflow > .ask__a { order:9; margin-top:14px; }
+  .askflow > p.note { order:10; }
+  .scanbar { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; margin:4px 0 2px; font-family:var(--f-mono); font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--mute); }
+  .scanbar i { height:3px; border-radius:3px; background:var(--line-2); position:relative; overflow:hidden; }
+  .scanbar i::after { content:""; position:absolute; inset:0; background:var(--gold); transform-origin:left; }
+  .ask__q + .scanbar i::after { scale:0 1; }
+  .scanbar b { color:var(--cream); font-weight:500; }
+  .askflow.is-anim .scanbar i::after { animation:grow calc(var(--n) * .6s) linear .3s both; }
+  @keyframes grow { from { scale:0 1; } }
+  .askflow.is-anim .scanbar b { animation:rise .5s calc(var(--n) * .6s + .35s) both; }
+  .askflow li { position:relative; overflow:hidden; }
+  .askflow.is-anim li { animation:checkIn .55s calc(var(--i) * .6s + .3s) cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes checkIn { from { opacity:0; translate:-14px 0; } }
+  .askflow.is-anim li::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(242,182,50,.28), transparent); translate:-100% 0; animation:sweep .7s calc(var(--i) * .6s + .3s) ease-out both; pointer-events:none; }
+  .askflow.is-anim .ask__src--bad li::after { background:linear-gradient(90deg, transparent, rgba(255,107,91,.32), transparent); }
+  @keyframes sweep { to { translate:100% 0; } }
+  .askflow.is-anim .ask__n { animation:pop .4s calc(var(--i) * .6s + .75s) cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pop { from { scale:0; opacity:0; } }
+  .askflow.is-anim .ask__src--bad li { animation:checkIn .55s calc(var(--i) * .6s + .3s) both, shake .5s calc(var(--i) * .6s + .9s) both; }
+  .askflow.is-anim .ask__h { animation:rise .4s calc(var(--h) * .6s + .2s) both; }
+  .askflow.is-anim > .ask__a, .askflow.is-anim > p.note { animation:rise .7s calc(var(--n) * .6s + .7s) cubic-bezier(.2,.7,.2,1) both; }
+  @media (prefers-reduced-motion:reduce) { .askflow.is-anim *, .askflow.is-anim li::after { animation:none !important; } .prob, .prob * { transition:none !important; } }
 </style>
 </head>
 <body>
@@ -451,9 +496,22 @@ function cheatVis(sc) {
   </div>`;
 }
 
+const askSeen = new WeakSet();
 function askVis() {
   const a = ST.ask; if (!a) return '';
-  return `<div class="ask__q"><span class="tag">${tx('Question', 'Soru')}</span> ${tx('What is the cycle time of Mold K-12?', 'K-12 kalıbının cycle time değeri ne?')}</div>${askHTML(a)}`;
+  const q = `<div class="ask__q"><span class="tag">${tx('Question', 'Soru')}</span> ${tx('What is the cycle time of Mold K-12?', 'K-12 kalıbının cycle time değeri ne?')}</div>`;
+  // while the question is being told, hold the check back; it plays when the narrator says "Muninn checked…"
+  if (playing && at === 3 && doneOf(3).length < 2 && current !== 1 && !askSeen.has(a))
+    return `${q}<div class="scanbar"><span><span class="spin"></span> ${tx('Finding matching records…', 'Eşleşen kayıtlar bulunuyor…')}</span><i></i><b></b></div>`;
+  const anim = !REDUCED; askSeen.add(a); // same HTML on every update, so the check is not restarted (update() skips identical HTML)
+  const n = a.sources.length + a.excluded.length, bad = a.excluded.length;
+  let i = 0, h = 0;
+  const body = askHTML(a).replace(/<li>/g, () => `<li style="--i:${i++}">`)
+    .replace(/<div class="ask__h( ask__h--bad)?">/g, (m) => m.replace('">', `" style="--h:${h++ ? a.sources.length : 0}">`));
+  return `${q}
+    <div class="askflow${anim ? ' is-anim' : ''}" style="--n:${n}" data-bad="${bad}" data-n="${n}">
+      <div class="scanbar"><span>${tx(`Checking ${n} records against Solana`, `${n} kayıt Solana ile karşılaştırılıyor`)}</span><i></i><b>✓ ${n - bad} · ✗ ${bad}</b></div>
+      ${body}</div>`;
 }
 
 function forgetVis() {
@@ -507,6 +565,31 @@ function setupVis(sc) {
 }
 
 
+// ---- cover: the problem, before Muninn Proof (stage = cover beats told so far, the current one included) ----
+const coverStage = () => Math.min(4, doneOf(0).length + (at === 0 && current >= 0 ? 1 : 0));
+function problemHTML() {
+  return `<div class="prob s${coverStage()}" id="prob" aria-hidden="true"><div class="prob__in">
+    <div class="prob__k">${tx('[ A classic database · today ]', '[ Klasik veritabanı · bugün ]')}</div>
+    <div class="prob__g">
+      <span>${tx('Record', 'Kayıt')}</span><span>${tx('Mold K-12 cycle time', 'K-12 kalıbı cycle time')} · <span class="flip"><i>42 s</i><i>45 s</i></span></span>
+      <span>${tx('Changed by', 'Değiştiren')}</span><span class="q">?</span>
+      <span>${tx('Changed at', 'Ne zaman')}</span><span class="q">?</span>
+      <span>${tx('Change log', 'Değişiklik kaydı')}</span><span class="q">${tx('(empty, or editable too)', '(boş ya da o da değiştirilebilir)')}</span>
+      <span>${tx('Production', 'Üretim')}</span><span class="lot"><span class="chip chip--bad">${tx('Lot 2291 · rejected', 'Parti 2291 · hatalı')}</span></span>
+    </div>
+    <span class="stamp">${coverStage() >= 4 ? tx('→ Proof on Solana', '→ Kanıt Solana’da') : tx('No proof', 'Kanıt yok')}</span>
+  </div></div>`;
+}
+function stageProblem() { // switch classes only, so the CSS transitions run instead of a re-render
+  const el = $('prob'); if (!el) return;
+  const k = coverStage(), want = `prob s${k}`;
+  if (el.className === want) return;
+  el.className = want;
+  const st = el.querySelector('.stamp'); if (st) st.textContent = k >= 4 ? tx('→ Proof on Solana', '→ Kanıt Solana’da') : tx('No proof', 'Kanıt yok');
+  if (k === 3) SOUND.cue('bad');
+  setTimeout(() => fit(false), 850);
+}
+
 // ---- motion helpers ----
 const words = (t) => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
 function revealWords(el) { // wrap each word of the element's text in a span that fades in after the previous one
@@ -548,6 +631,10 @@ function animateNew() {
   document.querySelectorAll('.duo .card').forEach((c, k) => { if (c.querySelector('.chip--bad') && once('shake:' + k + ':' + (c.querySelector('.chip--bad').textContent))) c.classList.add('is-shake'); });
   document.querySelectorAll('.ba__gone').forEach((e, k) => { if (once('gone:' + k + ':' + (ST.note || ''))) e.classList.add('is-new'); });
   document.querySelectorAll('.path.is-in').forEach((e, k) => { if (!once('path:' + k + ':' + at)) e.classList.replace('is-in', 'is-static'); });
+  document.querySelectorAll('.askflow.is-anim').forEach((f) => { if (f.dataset.cued) return; f.dataset.cued = 1;
+    const n = +f.dataset.n, bad = +f.dataset.bad;
+    for (let k = 0; k < n; k++) setTimeout(() => SOUND.cue(k >= n - bad ? 'bad' : 'tick'), k * 600 + 750);
+    setTimeout(() => SOUND.cue('ok'), n * 600 + 800); });
   document.querySelectorAll('.ledger__mid').forEach((m) => { if (!m.querySelector('.ledger__flow')) m.insertAdjacentHTML('beforeend', '<span class="ledger__flow"></span>'); });
 }
 
@@ -649,6 +736,7 @@ function coverHTML(sc) {
       'Muninn Proof records every change to a company’s AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.',
       'Muninn Proof, üreticilerin kalite ekipleri için şirket yapay zekâ hafızasındaki her değişikliği uzmanın imzaladığı bir Solana işlemi olarak kaydeder; böylece içerik şirketten hiç çıkmadan kimin neyi ne zaman değiştirdiği kanıtlanır.')}</p>
     <div id="cap">${captionHTML(0, sc)}</div>
+    ${problemHTML()}
     <div class="cta" id="cta">${coverCTA()}</div>
   </div></div><div class="sky" aria-hidden="true"><i class="sun"></i><div class="horizon"></div></div></section>`;
 }
@@ -694,6 +782,7 @@ async function renderScene() { // full render: when the scene changes or the lan
     <div class="vis" id="vis">${visNow}</div>
   </div></div></section>`;
   document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
+  if ($('vis')) $('vis').dataset.html = visNow;
   markCaption(); animateNew();
   fit(true); railUpdate();
 }
@@ -702,7 +791,8 @@ async function update() { // partial render while a scene plays: feed, buttons a
   if ($('feed')) $('feed').innerHTML = feedHTML(at, sc);
   if ($('cap')) setCaption(captionHTML(at, sc));
   if ($('cta')) $('cta').innerHTML = sc.cover ? coverCTA() : ctaHTML(at, sc);
-  if (!sc.cover) { const v = await visHTML(at, sc); if ($('vis')) $('vis').innerHTML = v; }
+  if (sc.cover) stageProblem();
+  if (!sc.cover) { const v = await visHTML(at, sc), el = $('vis'); if (el && el.dataset.html !== v) { el.innerHTML = v; el.dataset.html = v; } }
   animateNew();
   fit(false); railUpdate(); follow();
 }
