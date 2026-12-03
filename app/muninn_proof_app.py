@@ -2,8 +2,8 @@
 
 Builds the in-browser simulation (same output as scripts/build-site.sh, without needing bash),
 serves it on 127.0.0.1 only, and opens it in an Edge (or Chrome) app window: no address bar,
-its own taskbar icon. Closing the window stops the server. Nothing leaves the machine except
-the web fonts the pages request (see README in this folder).
+its own taskbar icon. Closing the window stops the server. Fonts are bundled, so it works
+without internet (only the optional "real one on devnet" links point outside).
 
 Run: pythonw app/muninn_proof_app.py   (or use the shortcut made by kisayol-olustur.ps1)
 """
@@ -34,7 +34,8 @@ def build() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "static").mkdir(parents=True)
     shutil.copytree(SRC / "img", OUT / "static" / "img")
-    for name in ("style.css", "common.js", "graph.js", "fx.js"):
+    shutil.copytree(SRC / "fonts", OUT / "static" / "fonts")
+    for name in ("style.css", "fonts.css", "common.js", "graph.js", "fx.js"):
         shutil.copy2(SRC / name, OUT / "static" / name)
     shutil.copy2(SRC / "mock.js", OUT / "mock.js")
     shutil.copy2(SRC / "film.html", OUT / "film.html")

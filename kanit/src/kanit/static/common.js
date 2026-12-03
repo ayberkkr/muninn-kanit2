@@ -87,12 +87,12 @@ function dither(cv, draw, { step = 6, box = [0.2, 0.37, 0.6, 0.47] } = {}) {
     if (!cv.isConnected) return;
     c.clearRect(0, 0, W, H);
     const g = c.createRadialGradient(lx, ly, 0, lx, ly, R * 0.55);
-    g.addColorStop(0, 'rgba(212,255,63,.30)'); g.addColorStop(0.45, 'rgba(212,255,63,.08)'); g.addColorStop(1, 'rgba(212,255,63,0)');
+    g.addColorStop(0, 'rgba(242,182,50,.30)'); g.addColorStop(0.45, 'rgba(242,182,50,.08)'); g.addColorStop(1, 'rgba(242,182,50,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     for (const [x, y, v, r, d] of pts) {
       const tw = REDUCED ? 1 : 0.7 + 0.3 * Math.sin(t / 650 + r * 6.283);
       c.globalAlpha = Math.min(1, v * tw);
-      c.fillStyle = d < 0.22 ? '#F4FFD6' : d < 0.34 ? '#EDFFC2' : '#F4F2EC';
+      c.fillStyle = d < 0.22 ? '#FFE3A1' : d < 0.34 ? '#F7DDA0' : '#F4F2EC';
       const s = Math.max(1, step * 0.62 * v);
       c.fillRect(x - s / 2, y - s / 2, s, s);
     }

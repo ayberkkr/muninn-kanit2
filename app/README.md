@@ -23,4 +23,4 @@ pythonw app\muninn_proof_app.py
 - Each launch rebuilds `site/` from `kanit/src/kanit/static/`, so source edits show up the next time you open the app.
 - Port 5173 is used when free; otherwise any free port. If the app is already open, a second launch opens another window on the same server.
 - The app window uses its own browser profile in `%LOCALAPPDATA%\MuninnProof\browser-profile`, separate from your normal browser.
-- Not yet offline: the pages load their fonts (Urbanist, DM Sans, JetBrains Mono) from Google Fonts. Without internet the system fonts are used instead.
+- Works without internet: the fonts (Urbanist, DM Sans, JetBrains Mono; SIL OFL) are bundled in `kanit/src/kanit/static/fonts/`. Only the optional links to Solana Explorer and GitHub need a connection.

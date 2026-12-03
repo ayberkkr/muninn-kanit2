@@ -1,49 +1,46 @@
 /* Muninn Proof · motion layer. No libraries.
-   - dot field that springs away from the cursor (UI Peak "background that moves out of your way")
+   - a clean custom cursor: an exact dot plus a ring that follows softly and reacts to what is under it
    - magnetic, spring-loaded buttons: stiff on press, soft on release
    - click ripple, and a one-time circle-reveal intro (Suno brand video opener)
-   Everything is skipped under prefers-reduced-motion. */
+   Everything is skipped under prefers-reduced-motion (the normal cursor stays). */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return;
   const finePointer = matchMedia('(pointer: fine)').matches;
-  const mouse = { x: -9999, y: -9999 };
-  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-  addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
 
-  /* ---------- dot field ---------- */
-  const cv = document.createElement('canvas');
-  cv.id = 'fxField'; cv.setAttribute('aria-hidden', 'true');
-  document.body.prepend(cv);
-  const c = cv.getContext('2d');
-  const GAP = 28, RADIUS = 140, PUSH = 26;
-  let dots = [], W = 0, H = 0, dpr = 1;
-  function layout() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dots = [];
-    for (let y = GAP / 2; y < H; y += GAP)
-      for (let x = GAP / 2; x < W; x += GAP) dots.push({ hx: x, hy: y, x, y, vx: 0, vy: 0 });
+  /* ---------- cursor ---------- */
+  if (finePointer) {
+    const dot = document.createElement('div'), ring = document.createElement('div');
+    dot.id = 'fxDot'; ring.id = 'fxRing';
+    dot.setAttribute('aria-hidden', 'true'); ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring, dot);
+    document.documentElement.classList.add('fx-cursor');
+    const pos = { x: -100, y: -100 }, lag = { x: -100, y: -100 };
+    const LINK = 'a, button, select, label, summary, [role="button"], .dot';
+    const TEXT = 'input, textarea, [contenteditable="true"]';
+    let shown = false;
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      pos.x = e.clientX; pos.y = e.clientY;
+      if (!shown) { lag.x = pos.x; lag.y = pos.y; shown = true; }
+      const t = e.target instanceof Element ? e.target : null;
+      const text = !!t?.closest(TEXT);
+      const grab = !text && !!t?.closest('.floater') && !t.closest('button');
+      const link = !text && !grab && (!!t?.closest(LINK) || (t?.tagName === 'CANVAS' && t.style.cursor === 'pointer'));
+      ring.classList.toggle('is-link', link); ring.classList.toggle('is-grab', grab);
+      ring.classList.toggle('is-off', text); dot.classList.toggle('is-off', text);
+      document.documentElement.classList.remove('fx-cursor-out');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => document.documentElement.classList.add('fx-cursor-out'));
+    addEventListener('pointerdown', () => ring.classList.add('is-down'));
+    addEventListener('pointerup', () => ring.classList.remove('is-down'));
+    (function follow() {
+      lag.x += (pos.x - lag.x) * 0.2; lag.y += (pos.y - lag.y) * 0.2;
+      dot.style.transform = `translate(${pos.x}px,${pos.y}px)`;
+      ring.style.transform = `translate(${lag.x.toFixed(1)}px,${lag.y.toFixed(1)}px)`;
+      requestAnimationFrame(follow);
+    })();
   }
-  layout();
-  addEventListener('resize', layout);
-  function field() {
-    c.clearRect(0, 0, W, H);
-    for (const d of dots) {
-      const dx = d.hx - mouse.x, dy = d.hy - mouse.y, dist = Math.hypot(dx, dy);
-      let tx = d.hx, ty = d.hy, near = 0;
-      if (dist < RADIUS) { near = 1 - dist / RADIUS; const k = near * near * PUSH / (dist || 1); tx += dx * k; ty += dy * k; }
-      // spring toward the target: stiffness .12, damping .78
-      d.vx = (d.vx + (tx - d.x) * 0.12) * 0.78; d.vy = (d.vy + (ty - d.y) * 0.12) * 0.78;
-      d.x += d.vx; d.y += d.vy;
-      c.fillStyle = near > 0.02 ? `rgba(212,255,63,${0.18 + near * 0.6})` : 'rgba(244,242,236,.09)';
-      c.beginPath(); c.arc(d.x, d.y, near > 0.02 ? 1.2 + near * 1.3 : 1.1, 0, 6.283); c.fill();
-    }
-    requestAnimationFrame(field);
-  }
-  requestAnimationFrame(field);
 
   /* ---------- magnetic spring buttons ---------- */
   // Each button has its own spring; stiff while pressed (settles in ~150 ms), softer on release.
