@@ -7,6 +7,7 @@ window.SOUND = (() => {
   const synth = window.speechSynthesis;
   let on = (() => { try { return localStorage.getItem('muninn-sound') !== 'off'; } catch { return true; } })();
   let speaking = false, ctx = null, master = null, pad = null;
+  let utter = null, text = '', voiceLang = 'en', spoken = 0, held = null; // held: the rest of a sentence cut off by Pause
 
   /* ---------- narration ---------- */
   function voiceFor(lang) {
@@ -19,16 +20,19 @@ window.SOUND = (() => {
   }
   if (synth) { synth.getVoices(); synth.onvoiceschanged = () => synth.getVoices(); }
   const plain = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim(); };
-  function say(html, lang) {
+  function say(html, lang) { held = null; speakText(plain(html), lang); }
+  function speakText(t, lang) {
     if (!on || !synth) return;
     synth.cancel();
     const v = voiceFor(lang);
-    if (!v) return; // no voice for this language: stay silent rather than read it with a foreign accent
-    const u = new SpeechSynthesisUtterance(plain(html));
+    if (!v) { speaking = false; return; } // no voice for this language: stay silent rather than read it with a foreign accent
+    const u = new SpeechSynthesisUtterance(t);
     u.voice = v; u.lang = v.lang;
     u.rate = lang === 'tr' ? 1.1 : 1.08; u.pitch = 1;
-    speaking = true;
-    u.onend = u.onerror = () => { speaking = false; };
+    utter = u; text = t; voiceLang = lang; spoken = 0; speaking = true;
+    u.onboundary = (e) => { if (u === utter) spoken = e.charIndex; };
+    // only the current utterance may clear the flag: a cancelled one reports its end late
+    u.onend = u.onerror = () => { if (u === utter) speaking = false; };
     duck(true);
     synth.speak(u);
   }
@@ -92,12 +96,25 @@ window.SOUND = (() => {
   function duck(down) { if (pad && ctx) pad.g.gain.setTargetAtTime(down ? 0.012 : 0.022, ctx.currentTime, 0.3); }
   setInterval(() => { if (pad && !busy()) duck(false); }, 500);
 
-  function pause() { if (synth && synth.speaking) synth.pause(); if (ctx && ctx.state === 'running') ctx.suspend(); }
-  function resume() { if (synth && synth.paused) synth.resume(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
-  function stop() { if (synth) synth.cancel(); speaking = false; ambient(false); }
+  // speechSynthesis.pause()/resume() is unreliable in Edge and Chrome (resume often stays silent and
+  // "speaking" stays true, which froze the demo). Instead: cancel on Pause, and on Resume speak again
+  // from the start of the sentence that was cut off.
+  function pause() {
+    if (synth && speaking && utter) {
+      const cut = text.slice(0, spoken), from = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf(': '));
+      held = { t: from > 0 ? text.slice(from + 2) : text, lang: voiceLang };
+      utter = null; synth.cancel(); speaking = false;
+    }
+    if (ctx && ctx.state === 'running') ctx.suspend();
+  }
+  function resume() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (held) { const h = held; held = null; speakText(h.t, h.lang); }
+  }
+  function stop() { held = null; utter = null; if (synth) synth.cancel(); speaking = false; ambient(false); }
   function setOn(v) {
     on = v; try { localStorage.setItem('muninn-sound', v ? 'on' : 'off'); } catch {}
-    if (!v) { if (synth) synth.cancel(); speaking = false; ambient(false); }
+    if (!v) { held = null; utter = null; if (synth) synth.cancel(); speaking = false; ambient(false); }
   }
   addEventListener('pagehide', stop);
   return { say, busy, cue, ambient, pause, resume, stop, setOn, get on() { return on; } };
