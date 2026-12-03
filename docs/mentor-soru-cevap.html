@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muninn · Mentör görüşmesi · Olası sorular</title>
+<style>
+  :root { --gold:#F2B632; --ink:#141412; --mute:#5c5a54; --line:#e4e1d8; --bad:#c2412f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#faf8f3; }
+  main { max-width:820px; margin:0 auto; padding:40px 28px 60px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.02em; }
+  .sub { color:var(--mute); margin:0 0 24px; }
+  h2 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#8a6a10; margin:30px 0 10px; border-top:2px solid var(--gold); padding-top:12px; }
+  details { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 16px; margin:8px 0; }
+  details[open] { border-color:#e8cf8a; }
+  summary { cursor:pointer; font-weight:600; }
+  details p, details ul { margin:8px 0 2px; }
+  ul { padding-left:20px; }
+  .say { border-left:3px solid var(--gold); padding-left:10px; }
+  .weak { color:var(--bad); font-weight:600; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:#f3ead2; color:#7a5c0c; margin-left:6px; vertical-align:middle; font-weight:600; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 18px; }
+  code { font-size:13px; background:#f1eee6; padding:1px 5px; border-radius:5px; }
+  @media print { body { background:#fff; } details { break-inside:avoid; } details:not([open]) > *:not(summary) { display:block; } }
+</style></head>
+<body><main>
+<h1>Mentör görüşmesi: olası sorular</h1>
+<p class="sub">Muninn · 4 Aralık 2026 · Kısa ve dürüst cevaplar. Her soruya tıklayınca cevap açılır. <b>Zayıf</b> etiketli cevaplarda saklamıyoruz, planı söylüyoruz.</p>
+
+<h2>Açılış (30 saniye)</h2>
+<div class="box say"><p><b>Muninn</b>, şirketin içinde internetsiz çalışan, uzmanların onayladığı bir ortak hafıza: çalışan soruyu sorar, yerel yapay zekâ sadece uzman onaylı bilgiden ve kaynağıyla cevap verir.</p>
+<p><b>Muninn Proof</b> bunun üstündeki kanıt katmanı: bilgideki her değişiklik, uzmanın imzasıyla kaydedilir. İsteyen şirket bu kaydın 32 baytlık parmak izini Solana'ya yazar; böylece "kim, neyi, ne zaman değiştirdi" dışarıdan kanıtlanır. İstemeyen internetsiz kullanır.</p>
+<p>İlk müşteri: savunma ve havacılıkta 2. ve 3. kademe üretici KOBİ'lerin <b>kalite departmanı</b>.</p></div>
+
+<h2>Ürün</h2>
+<details><summary>Gösterdiğiniz şey gerçek mi, simülasyon mu?</summary>
+<p>Gösterdiğimiz rehberli demo bir <b>tarayıcı simülasyonu</b>: zincir taklit ediliyor, veriler kurgusal ("Bursa Kalıp A.Ş."). Ama arkasındaki Solana programı gerçek ve devnet'te yayında; Andaç hackathonda uçtan uca çalıştırdı. Yerel bilgisayarda gerçek modu kurmak sıradaki iş.</p></details>
+<details><summary>Model kullanıcılardan öğreniyor mu?</summary>
+<p>Hayır, model ağırlıkları değişmiyor. Doğru ifade: Muninn uzman düzeltmelerini <b>kurumsal bilgiye ve ölçülebilir değerlendirme verisine</b> dönüştürür. Yeni model geldiğinde Kabul Kapısı aynı test setiyle neyin bozulduğunu soru soru gösterir.</p></details>
+<details><summary>Doğruluk ne kadar?</summary>
+<p>İnternetsiz çalışan Gemma 4 (e4b) modeliyle küçük bir iç test setinde <b>%80</b> doğruluk ölçtük; hataların hepsi aramadan (özellikle tablolardan) çıktı, bu yüzden öncelik tablo korumalı arama. <span class="weak">Eski hafıza motorundaki %96 bulut API'siyle ölçüldü, internetsiz kanıtı değil;</span> yerel modelle yeniden ölçülecek.</p></details>
+<details><summary>Hangi donanım gerekiyor? Donanım satıyor musunuz?</summary>
+<p>Donanım satmıyoruz; ürün tek tıkla kurulan bir Docker paketi (yazılım lisansı). Müşterinin mevcut GPU'lu iş istasyonu ya da sunucusu yeterli; Gemma 4 e4b yaklaşık 6,6–9,5 GB ekran kartı belleği istiyor. Modeller açık kaynak ve Batı menşeli (Gemma, gpt-oss, Ministral).</p></details>
+<details><summary>Uzmanlar masaya girip onay vermezse?</summary>
+<p>Pasif onay yok. Uzmana haftada tek liste gidiyor: en kritik 5 soru. Onaylanmayan bilgi "onaysız" olarak işaretli kalır, cevaplarda kaynak olarak kullanılmaz.</p></details>
+
+<h2>Blockchain ve iki kurulum</h2>
+<details><summary>Neden blockchain? Normal bir veritabanı logu yetmez mi?</summary>
+<p>Veritabanını yöneten kişi logu da değiştirebilir. Denetimde "bize güvenin" demek yerine, bağımsız ve geriye dönük değiştirilemeyen bir zaman damgası veriyoruz. Dış denetçi kaydı <b>Muninn'e güvenmeden</b> kendisi kontrol edebilir. Demoda bunu gösterdik: veritabanında gizlice yapılan değişiklik zincirle uyuşmadığı için yakalanıyor ve yapay zekâ o kaydı kullanmıyor.</p></details>
+<details><summary>Şirketin gizli bilgisi blockchain'e mi gidiyor?</summary>
+<p>Hayır. Zincire sadece <code>sha256(tuz ‖ kayıt)</code>, yani 32 baytlık bir parmak izi gider; metin şirketten çıkmaz. Rastgele tuz şirkette kaldığı için parmak izinden metin tahmin edilemez. Silme hakkı (KVKK/GDPR): metin ve tuz silinir, zincirdeki parmak izi anlamsız kalır ve kayıt donar.</p></details>
+<details><summary>Maliyeti ne?</summary>
+<p>Değişiklik başına yaklaşık 0,000005 SOL işlem ücreti; yani binlerce değişiklik bile birkaç kuruşluk. Asıl maliyet ürün lisansı.</p></details>
+<details><summary>Neden Solana?</summary>
+<p>Ucuz ve hızlı onay, imzalar zaten Ed25519, program hackathonda yazılıp devnet'e konmuş durumda. Yöntem sadece parmak izi yazdığı için gerekirse başka bir zincire taşınabilir.</p></details>
+<details><summary>Savunma firmaları internete bağlanmak istemez, bu çelişmiyor mu?</summary>
+<p>Bu yüzden iki kurulum var. <b>Bağlantılı:</b> blockchain kanıtı açık, internet gerekir, dışarı sadece 32 bayt çıkar. <b>İnternetsiz:</b> blockchain katmanı çıkarılır, binadan tek bayt çıkmaz. Hafıza, uzman onayları ve yerel model ikisinde de aynı. Seçimi şirketin güvenlik kuralları belirler.</p></details>
+<details><summary>İnternetsiz kurulumda değişiklikleri kim kanıtlıyor? <span class="tag">Zayıf</span></summary>
+<p><span class="weak">Dürüst cevap: orada dış, bağımsız bir kanıt yok.</span> Onay geçmişi şirketin kendi sunucusunda, uzman imzalarıyla tutuluyor. Planladığımız: imzalı ve birbirine zincirlenmiş iç kayıt, periyodik olarak değiştirilemeyen bir ortama (ör. WORM arşiv) çıktı. Bu henüz yapılmadı.</p></details>
+
+<h2>Müşteri ve pazar</h2>
+<details><summary>Müşteri tam olarak kim, kim öder?</summary>
+<p>Savunma ve havacılıkta 2. ve 3. kademe üretici KOBİ'ler (talaşlı imalat, kablaj, kompozit). Kapı: kalite departmanı (AS9100 el kitapları, tork/tolerans tabloları, denetim). Karar verici kalite müdürü, yanında BT. İlk veri: gizlilik derecesi olmayan teknik dokümanlar.</p>
+<p>Bilerek gitmediklerimiz: 1. kademe devler (uzun bürokrasi), yazılım firmaları ("kendimiz yaparız"), banka ve hastane (yavaş mevzuat).</p></details>
+<details><summary>Pazar ne kadar büyük?</summary>
+<p>SSB YETEN'de 4.000'den fazla firma, 2.000'den fazla aktif üretici. Kaba hesap: 2.000 üretici × yıllık ~15 bin $ ≈ 30 M$ ulaşılabilir pazar; 3 yılda ~20 tesis ≈ 300 bin $ yıllık gelir hedefi. Sektör büyüyor: savunma-havacılık ihracatı 2025'te ~10 milyar $.</p></details>
+<details><summary>Fiyat ne olacak? <span class="tag">Zayıf</span></summary>
+<p><span class="weak">Henüz sınanmadı.</span> Çalışma varsayımımız tesis başına yıllık ~15 bin $ lisans. İlk pilotlarla ve müşteri görüşmeleriyle test edeceğiz. (Mentöre sorulacak iyi bir soru.)</p></details>
+<details><summary>Hiç müşteriyle konuştunuz mu? <span class="tag">Zayıf</span></summary>
+<p><span class="weak">Henüz hayır; en zayıf halkamız bu.</span> Plan: Bursa BTSO havacılık-savunma kümesinden 5 kalite müdürüyle görüşme ve en az bir pilot niyet e-postası. Mentörden tanıştırma istemek için doğru an.</p></details>
+<details><summary>Rakipler kim, sizi farklı yapan ne?</summary>
+<ul><li><b>Bulut kurumsal arama ve bilgi:</b> Glean, Guru, Stack Internal. Güçlüler ama bulutta; savunma KOBİ'si veriyi dışarı veremez.</li>
+<li><b>İnternetsiz yapay zekâ:</b> Zylon (PrivateGPT ekibi, en yakın rakip), Cohere North. Yerel çalışıyorlar ama uzman onayı ve model geri adım testi yok.</li>
+<li><b>Bizim farkımız birleşim:</b> internetsiz + uzman onaylı bilgi + Kabul Kapısı (yeni model neyi bozdu) + Türkçe + isteğe bağlı blockchain kanıtı.</li>
+<li><span class="weak">Açığımız:</span> çok kullanıcı ve yetki yönetimi henüz yok.</li></ul></details>
+<details><summary>Klasik bilgi yönetimi araçları neden başarısız oldu, siz neden olmayacaksınız?</summary>
+<p>Microsoft Viva Topics 2025'te kapatıldı; klasik araçlarda içerik eskiyor, sahibi yok, uzman paylaşmıyor. Biz bilgiyi uzmanın onayına bağlıyoruz ve uzmana sadece kritik soruları gönderiyoruz. Bunun işe yaradığını pilotta göstermemiz gerekiyor.</p></details>
+
+<h2>Ekip ve sonraki adımlar</h2>
+<details><summary>Ekip kim, kim ne yapıyor?</summary>
+<p>Ali Andaç Erdaş (CEO): çekirdek motor, arama, Kabul Kapısı, Solana programı. Ayberk Kar (COO): web arayüzü, Docker paketi, güvenlik (SBOM), başvurular ve finansman. İkimiz de BTÜ Yapay Zeka ve Makine Öğrenimi; Ayberk ayrıca Endüstri Mühendisliği.</p></details>
+<details><summary>Önümüzdeki 90 gün?</summary>
+<ul><li>Gerçek modu yerelde kurmak (Solana yerel ağı + Gemma 4) ve doğruluğu internetsiz yeniden ölçmek.</li>
+<li>Tablo korumalı arama ve OCR.</li>
+<li>5 kalite müdürü görüşmesi, en az 1 pilot.</li>
+<li>BTÜ Teknopark başvurusu; YC Kış 2027 başvurusu yapıldı, sonuç bekleniyor.</li></ul></details>
+
+<h2>Mentöre bizim sormak istediklerimiz</h2>
+<div class="box"><ul>
+<li>Kalite müdürleri bu sorunu (kim neyi değiştirdi, denetim) gerçekten yaşıyor mu? Tanıştırabileceği biri var mı?</li>
+<li>Blockchain kanıtı alıcı için satın alma sebebi mi, yoksa "güzel ek" mi?</li>
+<li>Fiyatlama: tesis başına yıllık lisans mı, kullanıcı başına mı?</li>
+<li>İlk pilotu ücretsiz mi, indirimli ücretli mi yapalım?</li>
+<li>Hibe ve destek: TÜBİTAK BiGG, KOSGEB veya Teknopark için önerisi?</li>
+</ul></div>
+</main></body></html>
