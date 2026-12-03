@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muninn · Mentör görüşmesi · Olası sorular</title>
+<title>Muninn · Mentör görüşmesi · Soracaklarımız</title>
 <style>
   :root { --gold:#F2B632; --ink:#141412; --mute:#5c5a54; --line:#e4e1d8; --bad:#c2412f; }
   * { box-sizing:border-box; }
@@ -17,13 +17,87 @@
   .say { border-left:3px solid var(--gold); padding-left:10px; }
   .weak { color:var(--bad); font-weight:600; }
   .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:#f3ead2; color:#7a5c0c; margin-left:6px; vertical-align:middle; font-weight:600; }
+  ol.qs { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 18px 12px 42px; margin:8px 0; }
+  ol.qs li { margin:7px 0; }
+  ol.qs li small { display:block; color:var(--mute); font-size:13px; }
   .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 18px; }
   code { font-size:13px; background:#f1eee6; padding:1px 5px; border-radius:5px; }
   @media print { body { background:#fff; } details { break-inside:avoid; } details:not([open]) > *:not(summary) { display:block; } }
 </style></head>
 <body><main>
-<h1>Mentör görüşmesi: olası sorular</h1>
-<p class="sub">Muninn · 4 Aralık 2026 · Kısa ve dürüst cevaplar. Her soruya tıklayınca cevap açılır. <b>Zayıf</b> etiketli cevaplarda saklamıyoruz, planı söylüyoruz.</p>
+<h1>Mentör görüşmesi: soracaklarımız</h1>
+<p class="sub">Muninn · 4 Aralık 2026 · Konulara göre 40 soru. Hepsini sormaya vakit olmaz: ★ işaretliler öncelikli, gerisi sohbet nereye giderse. Gri satır, sorunun neden önemli olduğu. En altta, mentörün bize sorabileceklerine hazır cevaplar var.</p>
+
+<h2>Müşteri ve sorun</h2>
+<ol class="qs">
+<li>★ Savunma ve havacılık KOBİ'lerinde kalite müdürleri "kim neyi ne zaman değiştirdi" sorununu gerçekten yaşıyor mu? Denetimde bu yüzden sıkıntı çıktığını gördünüz mü?<small>Ürünün bütün varsayımı bu; hiç müşteriyle konuşmadık.</small></li>
+<li>★ İlk görüşme için tanıştırabileceğiniz bir kalite müdürü ya da firma var mı?<small>90 günlük hedef: 5 görüşme, en az 1 pilot.</small></li>
+<li>Satın alma kararını kim veriyor: kalite müdürü mü, BT mi, genel müdür mü? Kime önce gitmeliyiz?</li>
+<li>Bu firmalarda bilgi bugün nerede duruyor: Excel, PDF el kitapları, ERP, insanların kafası? Hangisi en çok acıtıyor?</li>
+<li>AS9100 / NADCAP denetimlerinde doküman değişiklik takibi nasıl yapılıyor? Hangi kanıtı istiyorlar?</li>
+<li>Bu firmalar yapay zekâya ne kadar sıcak? "İnternetsiz" demek kapıyı açmaya yeter mi?</li>
+<li>Başlangıç için Bursa BTSO havacılık-savunma kümesi doğru yer mi, yoksa başka bir küme ya da şehir mi?</li>
+<li>Kalite departmanı doğru giriş kapısı mı? Üretim, bakım ya da mühendislik daha mı kolay olur?</li>
+</ol>
+
+<h2>Ürün ve blockchain</h2>
+<ol class="qs">
+<li>★ Blockchain kanıtı alıcı için satın alma sebebi mi, yoksa "güzel bir ek" mi? Bunu öne mi çıkaralım, arka planda mı tutalım?<small>Andaç'ın iki kurulum fikri buna göre şekillenecek.</small></li>
+<li>★ İki kurulum (bağlantılı + internetsiz) doğru mu, yoksa tek bir sürümle başlamak mı daha iyi?</li>
+<li>Savunma firması "blockchain" kelimesini duyunca nasıl tepki verir? Başka bir isimle mi anlatmalıyız (ör. "bağımsız zaman damgası")?</li>
+<li>İnternetsiz kurulumda dış kanıt yok. Müşteri için bu bir eksik mi, yoksa iç imzalı kayıt yeterli mi?</li>
+<li>Demoda en çok neyi etkileyici buldunuz, neyi gereksiz buldunuz? Neyi çıkaralım?</li>
+<li>İlk sürümde mutlaka olması gereken 3 özellik sizce ne?</li>
+<li>Çok kullanıcı ve yetki yönetimi bizde henüz yok. Pilot için şart mı?</li>
+<li>Yerel model doğruluğu (~%80) pilot için yeterli mi? Müşteri hangi seviyeyi bekler?</li>
+</ol>
+
+<h2>Fiyat ve iş modeli</h2>
+<ol class="qs">
+<li>★ Fiyatı nasıl kuralım: tesis başına yıllık lisans mı, kullanıcı başına mı, kurulum + bakım mı?<small>Çalışma varsayımımız tesis başına yıllık ~15 bin $; hiç sınanmadı.</small></li>
+<li>★ İlk pilotu ücretsiz mi, indirimli ücretli mi yapalım? Pilotun süresi ve başarı ölçütü ne olmalı?</li>
+<li>Bu ölçekteki bir KOBİ yazılıma yılda ne kadar bütçe ayırıyor? Bütçe hangi kalemden çıkıyor?</li>
+<li>Kurulum ve destek için sahaya gitmek gerekecek. Bunu iki kişilik ekiple nasıl ölçekleriz?</li>
+<li>Satışı doğrudan mı yapalım, yoksa bir entegratör ya da danışmanlık firmasıyla mı?</li>
+<li>Kamu ihaleleri ya da SSB destekli programlar bu müşterilere satışta bir yol mu?</li>
+</ol>
+
+<h2>Rekabet ve konum</h2>
+<ol class="qs">
+<li>★ Bu firmalar bir gün "biz de yerel bir model kurarız" derse, bizim kalıcı farkımız ne olmalı?</li>
+<li>Zylon, Cohere North gibi internetsiz yapay zekâ ürünlerini Türkiye'de duydunuz mu? Yerli bir rakip var mı?</li>
+<li>Türkçe ve yerli olmak satışta gerçek bir avantaj mı?</li>
+<li>Büyük bir firma (ASELSAN, Microsoft vb.) aynı şeyi yaparsa ne yaparız?</li>
+</ol>
+
+<h2>Finansman, şirket ve destekler</h2>
+<ol class="qs">
+<li>★ Şimdi hangi desteğe başvurmalıyız: TÜBİTAK BiGG, KOSGEB, Teknopark, başka bir şey? Hangi sırayla?</li>
+<li>Şirketi ne zaman kurmalıyız: destek başvurusundan önce mi, sonra mı?</li>
+<li>Melek yatırımcıya ya da hızlandırıcıya ne zaman gitmek mantıklı? Önce müşteri mi, önce para mı?</li>
+<li>YC gibi yurt dışı programlar bu pazar için doğru mu, yoksa yerli programlar mı?</li>
+<li>Savunma alanında çalışmak için ilerde hangi belgeler gerekir (Tesis Güvenlik Belgesi vb.)? Ne zaman uğraşmalıyız?</li>
+<li>Yazılımı ve "Muninn" adını nasıl koruyalım: marka başvurusu, FSEK, başka bir şey?</li>
+</ol>
+
+<h2>Ekip ve öncelikler</h2>
+<ol class="qs">
+<li>★ Önümüzdeki 3 ayda tek bir şeye odaklansak, sizce o ne olmalı?</li>
+<li>İki öğrenci kurucu olarak kurumsal müşteride güveni nasıl kazanırız?</li>
+<li>Ekibe ilk kimi eklemeliyiz: satış, saha kurulumu, yazılım?</li>
+<li>Okul ve girişimi birlikte yürüten ekiplerde gördüğünüz en büyük hata ne?</li>
+<li>CEO / COO iş bölümümüz mantıklı mı?</li>
+</ol>
+
+<h2>Kapanış</h2>
+<ol class="qs">
+<li>★ Bizim yerimizde olsaydınız yarın ilk ne yapardınız?</li>
+<li>Konuşmamız gereken başka biri var mı (sektörden biri, başka bir mentör, yatırımcı)?</li>
+<li>Bir ay sonra ilerlemeyi göstermek için tekrar görüşebilir miyiz? Hangi sonucu görmek istersiniz?</li>
+</ol>
+
+<h2>Ek: Mentörün bize sorabilecekleri</h2>
+<p class="sub">Kısa ve dürüst cevaplar. Tıklayınca açılır. <b>Zayıf</b> etiketli cevaplarda saklamıyoruz, planı söylüyoruz.</p>
 
 <h2>Açılış (30 saniye)</h2>
 <div class="box say"><p><b>Muninn</b>, şirketin içinde internetsiz çalışan, uzmanların onayladığı bir ortak hafıza: çalışan soruyu sorar, yerel yapay zekâ sadece uzman onaylı bilgiden ve kaynağıyla cevap verir.</p>
@@ -83,12 +157,4 @@
 <li>5 kalite müdürü görüşmesi, en az 1 pilot.</li>
 <li>BTÜ Teknopark başvurusu; YC Kış 2027 başvurusu yapıldı, sonuç bekleniyor.</li></ul></details>
 
-<h2>Mentöre bizim sormak istediklerimiz</h2>
-<div class="box"><ul>
-<li>Kalite müdürleri bu sorunu (kim neyi değiştirdi, denetim) gerçekten yaşıyor mu? Tanıştırabileceği biri var mı?</li>
-<li>Blockchain kanıtı alıcı için satın alma sebebi mi, yoksa "güzel ek" mi?</li>
-<li>Fiyatlama: tesis başına yıllık lisans mı, kullanıcı başına mı?</li>
-<li>İlk pilotu ücretsiz mi, indirimli ücretli mi yapalım?</li>
-<li>Hibe ve destek: TÜBİTAK BiGG, KOSGEB veya Teknopark için önerisi?</li>
-</ul></div>
 </main></body></html>
