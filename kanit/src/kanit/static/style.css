@@ -147,6 +147,7 @@ footer.foot .wrap { display:flex; justify-content:space-between; gap:16px; flex-
 .ask__src--bad li > div > div:first-child { text-decoration:line-through; text-decoration-color:rgba(255,107,91,.6); }
 
 /* ---- motion layer (fx.js): Suno circles + UI Peak physics ---- */
+#fxField { position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; }
 /* custom cursor: exact dot + soft-following ring (fx.js); text fields keep the normal text cursor */
 html.fx-cursor, html.fx-cursor * { cursor:none !important; }
 html.fx-cursor :is(input, textarea, [contenteditable="true"]) { cursor:text !important; }

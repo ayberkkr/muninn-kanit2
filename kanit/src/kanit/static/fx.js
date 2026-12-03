@@ -1,5 +1,6 @@
 /* Muninn Proof · motion layer. No libraries.
    - a clean custom cursor: an exact dot plus a ring that follows softly and reacts to what is under it
+   - a sparse, faint background dot grid that parts gently around the cursor
    - magnetic, spring-loaded buttons: stiff on press, soft on release
    - click ripple, and a one-time circle-reveal intro (Suno brand video opener)
    Everything is skipped under prefers-reduced-motion (the normal cursor stays). */
@@ -41,6 +42,41 @@
       requestAnimationFrame(follow);
     })();
   }
+
+  /* ---------- background dot grid: sparse and faint, parts gently around the cursor ---------- */
+  const cv = document.createElement('canvas');
+  cv.id = 'fxField'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  const c = cv.getContext('2d');
+  const GAP = 36, RADIUS = 130, PUSH = 14;
+  const mouse = { x: -9999, y: -9999 };
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  let dots = [], W = 0, H = 0;
+  function layout() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dots = [];
+    for (let y = GAP / 2; y < H; y += GAP)
+      for (let x = GAP / 2; x < W; x += GAP) dots.push({ hx: x, hy: y, x, y, vx: 0, vy: 0 });
+  }
+  layout();
+  addEventListener('resize', layout);
+  (function field() {
+    c.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      const dx = d.hx - mouse.x, dy = d.hy - mouse.y, dist = Math.hypot(dx, dy);
+      let tx = d.hx, ty = d.hy, near = 0;
+      if (dist < RADIUS) { near = 1 - dist / RADIUS; const k = near * near * PUSH / (dist || 1); tx += dx * k; ty += dy * k; }
+      d.vx = (d.vx + (tx - d.x) * 0.1) * 0.8; d.vy = (d.vy + (ty - d.y) * 0.1) * 0.8;  // soft spring home
+      d.x += d.vx; d.y += d.vy;
+      c.fillStyle = near > 0.02 ? `rgba(242,182,50,${(0.08 + near * 0.22).toFixed(3)})` : 'rgba(244,242,236,.055)';
+      c.beginPath(); c.arc(d.x, d.y, 1 + near * 0.6, 0, 6.283); c.fill();
+    }
+    requestAnimationFrame(field);
+  })();
 
   /* ---------- magnetic spring buttons ---------- */
   // Each button has its own spring; stiff while pressed (settles in ~150 ms), softer on release.
