@@ -7,7 +7,7 @@ OUT="$ROOT/site"
 rm -rf "$OUT" && mkdir -p "$OUT/static"
 cp -R "$SRC/img" "$OUT/static/img"
 cp "$SRC/mock.js" "$OUT/mock.js"
-cp "$SRC/style.css" "$SRC/fonts.css" "$SRC/common.js" "$SRC/graph.js" "$SRC/fx.js" "$OUT/static/"
+cp "$SRC/style.css" "$SRC/fonts.css" "$SRC/common.js" "$SRC/graph.js" "$SRC/fx.js" "$SRC/sound.js" "$OUT/static/"
 cp -R "$SRC/fonts" "$OUT/static/fonts"
 cp "$SRC/film.html" "$OUT/film.html"
 # mock.js must load before common.js, which picks window.KANIT_MOCK as the API

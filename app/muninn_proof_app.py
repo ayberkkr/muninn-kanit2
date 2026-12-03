@@ -35,7 +35,7 @@ def build() -> None:
     (OUT / "static").mkdir(parents=True)
     shutil.copytree(SRC / "img", OUT / "static" / "img")
     shutil.copytree(SRC / "fonts", OUT / "static" / "fonts")
-    for name in ("style.css", "fonts.css", "common.js", "graph.js", "fx.js"):
+    for name in ("style.css", "fonts.css", "common.js", "graph.js", "fx.js", "sound.js"):
         shutil.copy2(SRC / name, OUT / "static" / name)
     shutil.copy2(SRC / "mock.js", OUT / "mock.js")
     shutil.copy2(SRC / "film.html", OUT / "film.html")

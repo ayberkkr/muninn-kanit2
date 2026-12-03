@@ -131,6 +131,13 @@ const ART = {
     const g = o.createLinearGradient(N * 0.2, 0, N * 0.85, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000');
     o.fillStyle = g; o.beginPath(); o.arc(N / 2, N / 2, N * 0.3, 0, 7); o.fill();
   },
+  split: (o, N) => { // one trunk, two ways: connected (filled) and air-gapped (hollow, cut off)
+    o.lineWidth = 6; o.beginPath(); o.moveTo(N * 0.5, N * 0.82); o.lineTo(N * 0.5, N * 0.55);
+    o.lineTo(N * 0.26, N * 0.32); o.moveTo(N * 0.5, N * 0.55); o.lineTo(N * 0.74, N * 0.32); o.stroke();
+    o.beginPath(); o.arc(N * 0.24, N * 0.28, N * 0.09, 0, 7); o.fill();
+    o.lineWidth = 5; o.beginPath(); o.arc(N * 0.76, N * 0.28, N * 0.09, 0, 7); o.stroke();
+    o.beginPath(); o.arc(N * 0.5, N * 0.84, N * 0.06, 0, 7); o.fill();
+  },
   network: (o, N) => {
     const p = [[0.5, 0.28], [0.26, 0.5], [0.74, 0.5], [0.36, 0.74], [0.64, 0.74]].map(([x, y]) => [x * N, y * N]);
     o.lineWidth = 3; o.beginPath(); for (const a of p) for (const b of p) { o.moveTo(...a); o.lineTo(...b); } o.stroke();

@@ -201,3 +201,17 @@
     })();
   });
 })();
+
+/* Poster tilt: the scene poster leans toward the cursor in 3D and settles back when the cursor leaves. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+  let last = null;
+  addEventListener('pointermove', (e) => {
+    const p = e.target instanceof Element ? e.target.closest('.poster') : null;
+    if (last && last !== p) { last.style.transform = ''; last = null; }
+    if (!p) return;
+    const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    p.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) scale(1.02)`;
+    last = p;
+  }, { passive: true });
+})();
